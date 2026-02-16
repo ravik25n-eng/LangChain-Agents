@@ -1,0 +1,31 @@
+#!/bin/bash
+# Startup script for systemd (Linux/Ubuntu)
+# Copy to: /etc/systemd/system/error-agent.service
+
+[Unit]
+Description=Autonomous Error Monitoring Agent
+After=network.target postgresql.service ollama.service
+Wants=postgresql.service ollama.service
+
+[Service]
+Type=simple
+User=error-agent
+WorkingDirectory=/opt/error-agent
+Environment="PATH=/opt/error-agent/venv/bin"
+EnvironmentFile=/opt/error-agent/.env
+ExecStart=/opt/error-agent/venv/bin/python /opt/error-agent/src/main.py
+
+# Auto restart on failure
+Restart=on-failure
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
